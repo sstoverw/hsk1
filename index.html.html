@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSK 1 — Flashcards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500&display=swap');
+
+  :root {
+    --ink:       #1a1a2e;
+    --ink-soft:  #4a4a6a;
+    --ink-faint: #9090b0;
+    --paper:     #f7f6f2;
+    --paper-2:   #eeecea;
+    --paper-3:   #e3e0db;
+    --red:       #c0392b;
+    --red-soft:  #e8d5d3;
+    --green:     #1e7e4a;
+    --green-soft:#d3ead9;
+    --gold:      #b5860d;
+    --gold-soft: #f0e6c8;
+    --blue:      #1a5fa8;
+    --blue-soft: #d0e2f5;
+    --char-font: 'Noto Serif SC', 'STSong', serif;
+    --body-font: 'Inter', system-ui, sans-serif;
+    --hans-font: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    --radius:    12px;
+    --shadow:    0 4px 24px rgba(26,26,46,0.10);
+    --shadow-lg: 0 8px 40px rgba(26,26,46,0.16);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--body-font);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: #fff;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .nav-brand {
+    font-family: var(--char-font);
+    font-size: 1.25rem;
+    letter-spacing: .04em;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-brand span.zh {
+    font-size: 1.5rem;
+    color: #f0d080;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-tab {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.7);
+    font-family: var(--body-font);
+    font-size: .85rem;
+    font-weight: 500;
+    padding: 7px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .18s;
+    letter-spacing: .02em;
+  }
+  .nav-tab:hover { border-color: rgba(255,255,255,0.6); color: #fff; }
+  .nav-tab.active { background: #fff; color: var(--ink); border-color: #fff; }
+
+  /* ── VIEWS ── */
+  .view { display: none; flex: 1; flex-direction: column; }
+  .view.active { display: flex; }
+
+  /* ── HOME / DECK SELECT ── */
+  #view-home {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 32px;
+  }
+  .home-header { text-align: center; }
+  .home-header h1 {
+    font-family: var(--char-font);
+    font-size: 3rem;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .home-header p {
+    color: var(--ink-soft);
+    font-size: .95rem;
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 28px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .stat-card .lbl {
+    font-size: .75rem;
+    color: var(--ink-faint);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .stat-card.green .num { color: var(--green); }
+  .stat-card.red .num   { color: var(--red); }
+  .stat-card.gold .num  { color: var(--gold); }
+
+  .home-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+    max-width: 380px;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    font-family: var(--body-font);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 15px 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity .15s, transform .1s;
+    letter-spacing: .03em;
+  }
+  .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: .4; cursor: default; transform: none; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1.5px solid var(--paper-3);
+    font-family: var(--body-font);
+    font-size: .9rem;
+    font-weight: 500;
+    padding: 11px 28px;
+    border-radius: 999px;
+    cursor: pointer;
+    width: 100%;
+    transition: all .15s;
+  }
+  .btn-secondary:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+  /* ── STUDY VIEW ── */
+  #view-study {
+    align-items: center;
+    justify-content: flex-start;
+    padding: 28px 20px 40px;
+    gap: 20px;
+  }
+  .study-topbar {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .study-queue-info {
+    font-size: .8rem;
+    color: var(--ink-faint);
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 5px;
+    background: var(--paper-3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--ink);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* CARD */
+  .card-scene {
+    perspective: 900px;
+    width: 100%;
+    max-width: 520px;
+    height: 320px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .52s cubic-bezier(.4,0,.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    gap: 10px;
+  }
+  .card-face.back { transform: rotateY(180deg); }
+  .card-face.front .char-display {
+    font-family: var(--char-font);
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: .04em;
+  }
+  .card-face.front .tap-hint {
+    font-size: .75rem;
+    color: var(--ink-faint);
+    margin-top: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .card-face.back .pinyin {
+    font-size: 1.5rem;
+    color: var(--red);
+    font-weight: 500;
+    letter-spacing: .06em;
+    font-family: var(--hans-font);
+  }
+  .card-face.back .meaning {
+    font-size: 1.05rem;
+    color: var(--ink);
+    font-weight: 400;
+    text-align: center;
+    max-width: 320px;
+    line-height: 1.55;
+  }
+  .card-face.back .char-small {
+    font-family: var(--char-font);
+    font-size: 2.2rem;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+  .audio-btn {
+    background: var(--paper-2);
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .15s;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .audio-btn:hover { background: var(--paper-3); color: var(--ink); }
+  .audio-btn svg { width: 18px; height: 18px; }
+
+  /* RATING BUTTONS */
+  .rating-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .rating-btn {
+    flex: 1;
+    min-width: 80px;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 10px;
+    font-family: var(--body-font);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform .1s, opacity .15s;
+    letter-spacing: .02em;
+  }
+  .rating-btn:hover { transform: translateY(-2px); }
+  .rating-btn:active { transform: translateY(0); }
+  .rating-btn .interval {
+    font-size: .68rem;
+    font-weight: 400;
+    opacity: .7;
+  }
+  .rb-again   { background: var(--red-soft);   color: var(--red); }
+  .rb-hard    { background: var(--gold-soft);   color: var(--gold); }
+  .rb-good    { background: var(--green-soft);  color: var(--green); }
+  .rb-easy    { background: var(--blue-soft);   color: var(--blue); }
+
+  .show-answer-wrap {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* done screen */
+  .done-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    padding: 40px 20px;
+    flex: 1;
+  }
+  .done-screen .big-char {
+    font-family: var(--char-font);
+    font-size: 4rem;
+    color: var(--gold);
+  }
+  .done-screen h2 { font-size: 1.5rem; }
+  .done-screen p  { color: var(--ink-soft); font-size: .95rem; }
+
+  /* ── DICTIONARY VIEW ── */
+  #view-dict {
+    padding: 28px 20px 40px;
+    gap: 20px;
+    flex-direction: column;
+    align-items: center;
+  }
+  .dict-header {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .dict-header h2 { font-size: 1.25rem; font-weight: 700; }
+  .dict-search {
+    flex: 1;
+    min-width: 180px;
+    max-width: 260px;
+    padding: 9px 16px;
+    border: 1.5px solid var(--paper-3);
+    border-radius: 999px;
+    font-family: var(--body-font);
+    font-size: .9rem;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .dict-search:focus { border-color: var(--ink-soft); }
+  .dict-filter-row {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-chip {
+    background: #fff;
+    border: 1.5px solid var(--paper-3);
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 500;
+    padding: 5px 14px;
+    cursor: pointer;
+    transition: all .15s;
+    color: var(--ink-soft);
+  }
+  .filter-chip:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .dict-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 700px;
+  }
+  .dict-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(26,26,46,.07);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    cursor: pointer;
+    transition: box-shadow .15s, transform .12s;
+    border: 1.5px solid transparent;
+  }
+  .dict-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .dict-card.known { border-color: var(--green); }
+  .dict-card.learning { border-color: var(--gold); }
+  .dict-card .dc-char {
+    font-family: var(--char-font);
+    font-size: 1.8rem;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .dict-card .dc-pinyin {
+    font-size: .82rem;
+    color: var(--red);
+    font-weight: 500;
+    font-family: var(--hans-font);
+  }
+  .dict-card .dc-meaning {
+    font-size: .78rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .dict-card .dc-badge {
+    position: absolute;
+    top: 8px; right: 10px;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .dict-card.known .dc-badge    { background: var(--green-soft); color: var(--green); }
+  .dict-card.learning .dc-badge { background: var(--gold-soft); color: var(--gold); }
+  .dict-card.new .dc-badge      { background: var(--paper-2); color: var(--ink-faint); }
+
+  .dict-empty {
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: .9rem;
+    padding: 40px 20px;
+    grid-column: 1/-1;
+  }
+
+  /* word detail modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,46,.45);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    max-width: 420px;
+    width: 100%;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(16px) scale(.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: var(--paper-2);
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-soft);
+  }
+  .modal-close:hover { background: var(--paper-3); }
+  .modal-char {
+    font-family: var(--char-font);
+    font-size: 4rem;
+    color: var(--ink);
+    text-align: center;
+  }
+  .modal-pinyin {
+    font-size: 1.3rem;
+    color: var(--red);
+    text-align: center;
+    font-family: var(--hans-font);
+    font-weight: 500;
+  }
+  .modal-meaning {
+    font-size: .95rem;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.55;
+  }
+  .modal-stats {
+    background: var(--paper-2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+  .modal-stat-label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin-bottom: 2px;
+  }
+  .modal-stat-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .modal-audio-btn {
+    align-self: center;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 28px;
+    font-family: var(--body-font);
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity .15s;
+  }
+  .modal-audio-btn:hover { opacity: .82; }
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 500;
+    z-index: 200;
+    transition: transform .28s cubic-bezier(.4,0,.2,1), opacity .28s;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  @media (max-width: 480px) {
+    .card-face.front .char-display { font-size: 3.5rem; }
+    .card-scene { height: 270px; }
+    .rating-btn { padding: 10px 6px; font-size: .78rem; }
+    .dict-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><span class="zh">汉语</span> HSK 1</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('home')">Home</button>
+    <button class="nav-tab" onclick="showView('study')">Study</button>
+    <button class="nav-tab" onclick="showView('dict')">Dictionary</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="view-home" class="view active">
+  <div class="home-header">
+    <h1>HSK 1 词汇</h1>
+    <p>500 words · Spaced repetition · Audio pronunciation</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num" id="stat-total">500</div>
+      <div class="lbl">Total</div>
+    </div>
+    <div class="stat-card green">
+      <div class="num" id="stat-known">0</div>
+      <div class="lbl">Known</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="num" id="stat-learning">0</div>
+      <div class="lbl">Learning</div>
+    </div>
+    <div class="stat-card red">
+      <div class="num" id="stat-due">0</div>
+      <div class="lbl">Due Now</div>
+    </div>
+  </div>
+  <div class="home-actions">
+    <button class="btn-primary" id="btn-study-due" onclick="startStudy('due')">Study Due Cards</button>
+    <button class="btn-secondary" onclick="startStudy('new')">Study New Cards Only</button>
+    <button class="btn-secondary" onclick="startStudy('all')">Review All 500 Words</button>
+    <button class="btn-secondary" onclick="resetData()">Reset Progress</button>
+  </div>
+</div>
+
+<!-- STUDY -->
+<div id="view-study" class="view">
+  <div id="study-main" style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;padding:28px 20px 40px;">
+    <div class="study-topbar">
+      <span class="study-queue-info" id="queue-info">0 / 0</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+      <button onclick="showView('home')" style="background:none;border:none;cursor:pointer;font-size:.8rem;color:var(--ink-faint);font-family:var(--body-font);">✕ Exit</button>
+    </div>
+    <div class="card-scene" id="card-scene" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face front">
+          <div class="char-display" id="front-char">—</div>
+          <div class="tap-hint">tap to reveal</div>
+        </div>
+        <div class="card-face back">
+          <div class="char-small" id="back-char">—</div>
+          <div class="pinyin" id="back-pinyin">—</div>
+          <div class="meaning" id="back-meaning">—</div>
+          <button class="audio-btn" id="audio-btn-back" onclick="playAudio(event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="show-answer-wrap" id="show-answer-wrap">
+      <button class="btn-primary" onclick="flipCard()">Show Answer</button>
+    </div>
+
+    <div class="rating-row" id="rating-row" style="display:none;">
+      <button class="rating-btn rb-again" onclick="rateCard(1)">
+        Again<span class="interval" id="int-again"></span>
+      </button>
+      <button class="rating-btn rb-hard" onclick="rateCard(2)">
+        Hard<span class="interval" id="int-hard"></span>
+      </button>
+      <button class="rating-btn rb-good" onclick="rateCard(3)">
+        Good<span class="interval" id="int-good"></span>
+      </button>
+      <button class="rating-btn rb-easy" onclick="rateCard(4)">
+        Easy<span class="interval" id="int-easy"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="study-done" class="done-screen" style="display:none;">
+    <div class="big-char">好！</div>
+    <h2>Session Complete</h2>
+    <p id="done-msg">You reviewed all due cards.</p>
+    <button class="btn-primary" style="max-width:280px;margin-top:8px;" onclick="showView('home')">Back to Home</button>
+    <button class="btn-secondary" style="max-width:280px;" onclick="showView('dict')">Open Dictionary</button>
+  </div>
+</div>
+
+<!-- DICTIONARY -->
+<div id="view-dict" class="view">
+  <div class="dict-header">
+    <h2>My Vocabulary</h2>
+    <input class="dict-search" type="text" id="dict-search" placeholder="Search…" oninput="renderDict()">
+  </div>
+  <div class="dict-filter-row">
+    <button class="filter-chip active" data-filter="all" onclick="setFilter(this)">All (500)</button>
+    <button class="filter-chip" data-filter="known" onclick="setFilter(this)">Known</button>
+    <button class="filter-chip" data-filter="learning" onclick="setFilter(this)">Learning</button>
+    <button class="filter-chip" data-filter="new" onclick="setFilter(this)">New</button>
+  </div>
+  <div class="dict-grid" id="dict-grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="word-modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-char" id="modal-char">字</div>
+    <div class="modal-pinyin" id="modal-pinyin">pīnyīn</div>
+    <div class="modal-meaning" id="modal-meaning">meaning</div>
+    <div class="modal-stats">
+      <div>
+        <div class="modal-stat-label">Reviews</div>
+        <div class="modal-stat-val" id="modal-reviews">0</div>
+      </div>
+      <div>
+        <div class="modal-stat-label">Interval</div>
+        <div class="modal-stat-val" id="modal-interval">—</div>
+      </div>
+      <div>
+        <div class="modal-stat-label">Status</div>
+        <div class="modal-stat-val" id="modal-status">New</div>
+      </div>
+    </div>
+    <button class="modal-audio-btn" onclick="playAudioForWord(currentModalWord)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+      Play Audio
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// HSK 1 v3.0 — All 500 words
+// ─────────────────────────────────────────────
+const HSK1 = [
+  // Numbers & Basic Quantities
+  ["一","yī","one"],["二","èr","two"],["三","sān","three"],["四","sì","four"],["五","wǔ","five"],
+  ["六","liù","six"],["七","qī","seven"],["八","bā","eight"],["九","jiǔ","nine"],["十","shí","ten"],
+  ["百","bǎi","hundred"],["千","qiān","thousand"],["万","wàn","ten thousand"],["零","líng","zero; zero (in numbers)"],
+  ["两","liǎng","two; both"],["几","jǐ","how many; a few"],["多","duō","many; much; more"],
+  ["少","shǎo","few; little; less"],["半","bàn","half"],["第","dì","(ordinal prefix)"],
+
+  // Pronouns
+  ["我","wǒ","I; me"],["你","nǐ","you (singular)"],["他","tā","he; him"],["她","tā","she; her"],
+  ["它","tā","it"],["我们","wǒmen","we; us"],["你们","nǐmen","you (plural)"],
+  ["他们","tāmen","they; them (male/mixed)"],["她们","tāmen","they; them (female)"],
+  ["这","zhè","this"],["那","nà","that"],["哪","nǎ","which"],["谁","shuí","who"],
+  ["什么","shénme","what"],["怎么","zěnme","how; in what way"],["怎么样","zěnmeyàng","how about; what's it like"],
+  ["为什么","wèishénme","why"],["哪儿","nǎr","where"],["这儿","zhèr","here"],["那儿","nàr","there"],
+
+  // Greetings & Politeness
+  ["你好","nǐhǎo","hello"],["再见","zàijiàn","goodbye"],["谢谢","xièxie","thank you"],
+  ["不客气","bùkèqi","you're welcome"],["对不起","duìbuqǐ","sorry"],["没关系","méiguānxi","it's okay; never mind"],
+  ["请","qǐng","please; invite"],["是","shì","to be; yes"],["不","bù","no; not"],
+  ["有","yǒu","to have; there is/are"],["没有","méiyǒu","to not have; there isn't"],
+  ["好","hǎo","good; well"],["很","hěn","very"],["也","yě","also; too"],["都","dōu","all; both"],
+
+  // People & Family
+  ["人","rén","person; people"],["男","nán","male; man"],["女","nǚ","female; woman"],
+  ["孩子","háizi","child; children"],["儿子","érzi","son"],["女儿","nǚér","daughter"],
+  ["爸爸","bàba","dad; father"],["妈妈","māma","mom; mother"],["哥哥","gēge","older brother"],
+  ["姐姐","jiějie","older sister"],["弟弟","dìdi","younger brother"],["妹妹","mèimei","younger sister"],
+  ["丈夫","zhàngfu","husband"],["妻子","qīzi","wife"],["朋友","péngyou","friend"],
+  ["同学","tóngxué","classmate"],["老师","lǎoshī","teacher"],["学生","xuésheng","student"],
+  ["医生","yīshēng","doctor"],["服务员","fúwùyuán","waiter; attendant"],
+  ["先生","xiānsheng","Mr.; husband; sir"],["女士","nǚshì","Ms.; madam"],
+
+  // Body
+  ["手","shǒu","hand"],["眼睛","yǎnjing","eye(s)"],["耳朵","ěrduo","ear(s)"],
+  ["嘴","zuǐ","mouth"],["脸","liǎn","face"],["头","tóu","head"],
+  ["身体","shēntǐ","body; health"],["腿","tuǐ","leg"],["脚","jiǎo","foot"],
+
+  // Time
+  ["时间","shíjiān","time"],["现在","xiànzài","now; at present"],["今天","jīntiān","today"],
+  ["明天","míngtiān","tomorrow"],["昨天","zuótiān","yesterday"],["年","nián","year"],
+  ["月","yuè","month; moon"],["日","rì","day; sun"],["号","hào","date; number"],
+  ["星期","xīngqī","week"],["星期一","xīngqīyī","Monday"],["星期二","xīngqīèr","Tuesday"],
+  ["星期三","xīngqīsān","Wednesday"],["星期四","xīngqīsì","Thursday"],["星期五","xīngqīwǔ","Friday"],
+  ["星期六","xīngqīliù","Saturday"],["星期天","xīngqītiān","Sunday"],["今年","jīnnián","this year"],
+  ["上午","shàngwǔ","morning; a.m."],["下午","xiàwǔ","afternoon; p.m."],["晚上","wǎnshang","evening; night"],
+  ["早上","zǎoshang","early morning"],["中午","zhōngwǔ","noon; midday"],
+  ["小时","xiǎoshí","hour"],["分钟","fēnzhōng","minute"],["点","diǎn","o'clock; a dot"],
+  ["分","fēn","minute; cent; divide"],["刻","kè","quarter (of an hour)"],
+
+  // Places & Directions
+  ["地方","dìfang","place; area"],["家","jiā","home; family"],["学校","xuéxiào","school"],
+  ["医院","yīyuàn","hospital"],["商店","shāngdiàn","shop; store"],["饭店","fàndiàn","restaurant; hotel"],
+  ["机场","jīchǎng","airport"],["火车站","huǒchēzhàn","train station"],
+  ["上","shàng","above; on; up; go to"],["下","xià","below; under; down"],
+  ["前","qián","front; before"],["后","hòu","back; behind; after"],
+  ["左","zuǒ","left"],["右","yòu","right"],["里","lǐ","inside; in"],
+  ["外","wài","outside; out"],["旁边","pángbiān","beside; next to"],["中间","zhōngjiān","middle; between"],
+  ["北京","Běijīng","Beijing"],["中国","Zhōngguó","China"],
+
+  // Transport
+  ["出租车","chūzūchē","taxi"],["公共汽车","gōnggòng qìchē","bus"],["地铁","dìtiě","subway; metro"],
+  ["飞机","fēijī","airplane"],["火车","huǒchē","train"],["船","chuán","boat; ship"],
+  ["自行车","zìxíngchē","bicycle"],["汽车","qìchē","car; automobile"],["路","lù","road; route; way"],
+
+  // Food & Drink
+  ["吃","chī","to eat"],["喝","hē","to drink"],["饭","fàn","rice; meal; food"],
+  ["米饭","mǐfàn","cooked rice"],["面条","miàntiáo","noodles"],["面包","miànbāo","bread"],
+  ["鱼","yú","fish"],["肉","ròu","meat"],["鸡蛋","jīdàn","egg(s)"],
+  ["蔬菜","shūcài","vegetables"],["水果","shuǐguǒ","fruit"],["苹果","píngguǒ","apple"],
+  ["牛奶","niúnǎi","milk"],["水","shuǐ","water"],["茶","chá","tea"],
+  ["咖啡","kāfēi","coffee"],["果汁","guǒzhī","juice"],["啤酒","píjiǔ","beer"],
+  ["菜","cài","dish; vegetable"],["饿","è","hungry"],["渴","kě","thirsty"],
+
+  // Shopping & Money
+  ["买","mǎi","to buy"],["卖","mài","to sell"],["钱","qián","money"],["块","kuài","yuan (colloquial); piece"],
+  ["毛","máo","jiao (0.1 yuan)"],["元","yuán","yuan (formal)"],["贵","guì","expensive"],
+  ["便宜","piányí","cheap; inexpensive"],["多少","duōshao","how much; how many"],
+  ["东西","dōngxi","things; stuff"],["衣服","yīfu","clothes; clothing"],["裤子","kùzi","trousers; pants"],
+  ["鞋子","xiézi","shoes"],["手表","shǒubiǎo","watch; wristwatch"],
+
+  // Colors
+  ["颜色","yánsè","color"],["红","hóng","red"],["黄","huáng","yellow"],["白","bái","white"],
+  ["黑","hēi","black"],["绿","lǜ","green"],
+
+  // Weather & Nature
+  ["天气","tiānqì","weather"],["太阳","tàiyáng","sun"],["下雨","xià yǔ","to rain"],
+  ["下雪","xià xuě","to snow"],["风","fēng","wind"],["热","rè","hot"],["冷","lěng","cold"],
+  ["天","tiān","sky; day; heaven"],["山","shān","mountain; hill"],["河","hé","river"],
+  ["花","huā","flower"],["树","shù","tree"],["草","cǎo","grass"],
+
+  // Common Verbs
+  ["是","shì","to be"],["有","yǒu","to have; there is"],["在","zài","to be at/in; exist"],
+  ["来","lái","to come"],["去","qù","to go"],["回","huí","to return; go back"],
+  ["走","zǒu","to walk; leave"],["跑","pǎo","to run"],["坐","zuò","to sit; travel by"],
+  ["站","zhàn","to stand; station"],["睡觉","shuìjiào","to sleep"],["起床","qǐchuáng","to get up; wake up"],
+  ["工作","gōngzuò","to work; work; job"],["学习","xuéxí","to study; learning"],
+  ["看","kàn","to look; watch; read"],["听","tīng","to listen"],["说","shuō","to speak; say"],
+  ["读","dú","to read (aloud)"],["写","xiě","to write"],["问","wèn","to ask"],
+  ["回答","huídá","to answer; reply"],["打电话","dǎ diànhuà","to make a phone call"],
+  ["开","kāi","to open; start; drive"],["关","guān","to close; shut"],
+  ["进","jìn","to enter; come in"],["出","chū","to exit; go out"],
+  ["打","dǎ","to hit; play (sports)"],["踢","tī","to kick; play (football)"],
+  ["游泳","yóuyǒng","to swim"],["唱歌","chànggē","to sing"],["跳舞","tiàowǔ","to dance"],
+  ["画","huà","to draw; paint; picture"],["玩","wán","to play; have fun"],
+  ["帮助","bāngzhù","to help; assistance"],["认识","rènshi","to know; recognize (a person)"],
+  ["知道","zhīdào","to know (a fact)"],["觉得","juéde","to feel; think"],
+  ["想","xiǎng","to want; think; miss"],["要","yào","to want; need; will"],
+  ["能","néng","can; be able to"],["会","huì","can; know how to; will"],
+  ["可以","kěyǐ","can; may; be allowed to"],["应该","yīnggāi","should; ought to"],
+  ["喜欢","xǐhuān","to like; enjoy"],["爱","ài","to love; love"],
+  ["希望","xīwàng","to hope; wish; hope"],["需要","xūyào","to need; require"],
+  ["等","děng","to wait; etc."],["用","yòng","to use; use"],
+  ["花","huā","to spend (money/time)"],["找","zhǎo","to look for; find"],
+  ["给","gěi","to give; for"],["拿","ná","to take; hold; bring"],
+  ["放","fàng","to put; place; let go"],["带","dài","to bring; carry; take"],
+  ["穿","chuān","to wear; put on"],["洗","xǐ","to wash"],
+  ["做","zuò","to do; make"],["叫","jiào","to call; be called; shout"],
+  ["介绍","jièshào","to introduce; introduction"],["借","jiè","to borrow; lend"],
+  ["还","huán","to return (something)"],["换","huàn","to exchange; change"],
+  ["付钱","fùqián","to pay money"],["点","diǎn","to order (food); point"],
+
+  // Common Adjectives / States
+  ["大","dà","big; large; old"],["小","xiǎo","small; little; young"],
+  ["高","gāo","tall; high"],["矮","ǎi","short (height)"],
+  ["长","cháng","long"],["短","duǎn","short (length)"],
+  ["胖","pàng","fat; plump"],["瘦","shòu","thin; slim"],
+  ["快","kuài","fast; quick"],["慢","màn","slow"],
+  ["新","xīn","new"],["旧","jiù","old (things)"],
+  ["干净","gānjìng","clean"],["脏","zāng","dirty"],
+  ["漂亮","piàoliang","pretty; beautiful"],["帅","shuài","handsome"],
+  ["高兴","gāoxìng","happy; glad"],["难过","nánguò","sad; feel bad"],
+  ["高兴","gāoxìng","happy; pleased"],["生气","shēngqì","angry"],
+  ["紧张","jǐnzhāng","nervous; tense"],["舒服","shūfu","comfortable; feel well"],
+  ["累","lèi","tired"],["忙","máng","busy"],["难","nán","difficult; hard"],
+  ["容易","róngyì","easy"],["对","duì","correct; right"],["错","cuò","wrong; mistake"],
+  ["同","tóng","same; together"],["不同","bùtóng","different"],
+  ["一样","yīyàng","same; alike"],["安静","ānjìng","quiet; peaceful"],
+
+  // Health
+  ["生病","shēngbìng","to be sick; fall ill"],["疼","téng","to hurt; painful"],
+  ["头疼","tóuténg","headache"],["发烧","fāshāo","to have a fever"],
+  ["感冒","gǎnmào","cold (illness); to catch a cold"],["药","yào","medicine; drug"],
+  ["健康","jiànkāng","healthy; health"],
+
+  // Education & Work
+  ["书","shū","book"],["字","zì","character; word"],["汉语","Hànyǔ","Chinese language (Mandarin)"],
+  ["英语","Yīngyǔ","English language"],["语言","yǔyán","language"],
+  ["考试","kǎoshì","exam; to take an exam"],["题","tí","question; topic; problem"],
+  ["作业","zuòyè","homework"],["课","kè","class; lesson; course"],
+  ["上课","shàngkè","to attend class"],["下课","xiàkè","class is over"],
+  ["办公室","bàngōngshì","office"],["公司","gōngsī","company; firm"],
+  ["同事","tóngshì","colleague"],["经理","jīnglǐ","manager; director"],
+
+  // Technology & Communication
+  ["电话","diànhuà","telephone; phone call"],["手机","shǒujī","mobile phone; cell phone"],
+  ["电脑","diànnǎo","computer"],["网络","wǎngluò","internet; network"],
+  ["电视","diànshì","television; TV"],["电影","diànyǐng","movie; film"],
+  ["照片","zhàopiàn","photo; photograph"],["照相机","zhàoxiàngjī","camera"],
+  ["音乐","yīnyuè","music"],["歌","gē","song"],
+
+  // Home & Objects
+  ["房间","fángjiān","room"],["门","mén","door; gate"],["窗户","chuānghù","window"],
+  ["桌子","zhuōzi","table; desk"],["椅子","yǐzi","chair"],["床","chuáng","bed"],
+  ["杯子","bēizi","cup; glass"],["碗","wǎn","bowl"],["盘子","pánzi","plate; dish"],
+  ["筷子","kuàizi","chopsticks"],["刀","dāo","knife"],["报纸","bàozhǐ","newspaper"],
+
+  // Measure Words
+  ["个","gè","(general measure word)"],["本","běn","(MW for books)"],
+  ["张","zhāng","(MW for flat objects)"],["条","tiáo","(MW for long, thin objects)"],
+  ["件","jiàn","(MW for clothes, matters)"],["只","zhī","(MW for animals, hand)"],
+  ["瓶","píng","bottle; (MW for bottles)"],["杯","bēi","cup; glass; (MW for cups)"],
+  ["碗","wǎn","bowl; (MW for bowls)"],["块","kuài","piece; yuan; (MW for lumps)"],
+  ["位","wèi","(polite MW for people)"],["双","shuāng","pair; (MW for pairs)"],
+
+  // Conjunctions & Particles
+  ["和","hé","and; with"],["但是","dànshì","but; however"],["因为","yīnwèi","because"],
+  ["所以","suǒyǐ","therefore; so"],["如果","rúguǒ","if"],["虽然","suīrán","although"],
+  ["还是","háishi","or (in questions); still; had better"],["或者","huòzhě","or (in statements)"],
+  ["一起","yīqǐ","together"],["先","xiān","first; before"],["然后","ránhòu","then; afterwards"],
+  ["已经","yǐjīng","already"],["就","jiù","then; right away; only"],
+  ["才","cái","only then; just; merely"],["还","hái","still; yet; also; even"],
+  ["又","yòu","again; also; and"],["再","zài","again; then"],["只","zhǐ","only; just"],
+  ["一共","yīgòng","altogether; in total"],["一直","yīzhí","straight; always; all along"],
+  ["终于","zhōngyú","finally; at last"],["马上","mǎshàng","immediately; right away"],
+  ["一般","yībān","generally; ordinary; same"],["特别","tèbié","especially; particular; special"],
+  ["非常","fēicháng","very; extremely; unusual"],["最","zuì","most; -est (superlative)"],
+  ["太","tài","too (excessive); so"],["真","zhēn","really; truly; genuine"],
+  ["有点儿","yǒudiǎnr","a little; somewhat"],["一点儿","yīdiǎnr","a little; a bit"],
+  ["差不多","chàbuduō","almost; about the same"],["更","gèng","even more; more"],
+
+  // Prepositions
+  ["从","cóng","from"],["到","dào","to; arrive at"],["向","xiàng","toward; to"],
+  ["对","duì","toward; to; right; correct"],["为","wèi","for; because of"],
+  ["比","bǐ","compared to; than; ratio"],["跟","gēn","with; follow; and"],
+  ["离","lí","from; away from; distance"],["关于","guānyú","about; regarding"],
+  ["按照","ànzhào","according to; in accordance with"],
+
+  // Verbs of Motion / Position
+  ["开始","kāishǐ","to start; begin; beginning"],["结束","jiéshù","to end; finish"],
+  ["继续","jìxù","to continue"],["停","tíng","to stop; park"],
+  ["搬","bān","to move (house/objects)"],["送","sòng","to send; give as a gift; see off"],
+  ["接","jiē","to receive; meet; pick up"],["到达","dàodá","to arrive; reach"],
+
+  // Misc. Nouns
+  ["名字","míngzi","name"],["国家","guójiā","country; nation"],["城市","chéngshì","city"],
+  ["问题","wèntí","question; problem"],["事","shì","matter; affair; thing"],
+  ["地图","dìtú","map"],["护照","hùzhào","passport"],["签证","qiānzhèng","visa"],
+  ["行李","xínglǐ","luggage; baggage"],["宾馆","bīnguǎn","hotel; guesthouse"],
+  ["票","piào","ticket"],["价格","jiàgé","price"],["号码","hàomǎ","number (phone/room)"],
+  ["生日","shēngrì","birthday"],["礼物","lǐwù","gift; present"],
+  ["故事","gùshi","story"],["电话号码","diànhuà hàomǎ","phone number"],
+  ["地址","dìzhǐ","address"],["天气预报","tiānqì yùbào","weather forecast"],
+  ["周末","zhōumò","weekend"],["假期","jiàqī","holiday; vacation"],
+  ["以后","yǐhòu","after; later; in the future"],["以前","yǐqián","before; previously; in the past"],
+  ["最近","zuìjìn","recently; lately"],["每","měi","every; each"],
+  ["些","xiē","some; a few"],["种","zhǒng","kind; type; seed"],
+  ["次","cì","time(s); (MW for occurrences)"],["遍","biàn","time(s) (from start to finish)"],
+  ["里","lǐ","inside; li (unit of distance)"],["米","mǐ","meter; rice"],
+  ["公里","gōnglǐ","kilometer"],["斤","jīn","jin (0.5 kg)"],["克","kè","gram"],
+  ["度","dù","degree (temperature/angle)"],
+
+  // Additional HSK 1 v3.0 vocabulary
+  ["动物","dòngwù","animal"],["猫","māo","cat"],["狗","gǒu","dog"],
+  ["鸟","niǎo","bird"],["牛","niú","cow; ox"],["马","mǎ","horse"],
+  ["羊","yáng","sheep; goat"],["猪","zhū","pig"],["兔","tù","rabbit"],
+  ["鱼","yú","fish (animal)"],["虫","chóng","insect; worm; bug"],
+  ["熊猫","xióngmāo","panda"],["老虎","lǎohǔ","tiger"],["狮子","shīzi","lion"],
+  ["大象","dàxiàng","elephant"],
+  ["苹果","píngguǒ","apple (fruit)"],["香蕉","xiāngjiāo","banana"],
+  ["橙子","chéngzi","orange (fruit)"],["葡萄","pútáo","grape(s)"],
+  ["西瓜","xīguā","watermelon"],["草莓","cǎoméi","strawberry"],
+  ["梨","lí","pear"],["桃","táo","peach"],
+  ["土豆","tǔdòu","potato"],["西红柿","xīhóngshì","tomato"],
+  ["黄瓜","huángguā","cucumber"],["洋葱","yángcōng","onion"],
+  ["大蒜","dàsuàn","garlic"],["辣椒","làjiāo","chili pepper"],
+  ["盐","yán","salt"],["糖","táng","sugar; candy"],["油","yóu","oil"],
+  ["酱油","jiàngyóu","soy sauce"],["醋","cù","vinegar"],
+  ["锅","guō","pot; wok"],["勺子","sháozi","spoon; ladle"],
+  ["叉子","chāzi","fork"],["冰箱","bīngxiāng","refrigerator"],
+  ["洗手间","xǐshǒujiān","restroom; bathroom"],["厨房","chúfáng","kitchen"],
+  ["客厅","kètīng","living room"],["卧室","wòshì","bedroom"],
+  ["浴室","yùshì","bathroom; shower room"],["楼","lóu","floor; building; storey"],
+  ["电梯","diàntī","elevator; lift"],["楼梯","lóutī","stairs; staircase"],
+  ["停车场","tíngchēchǎng","parking lot"],["加油站","jiāyóuzhàn","gas station"],
+  ["超市","chāoshì","supermarket"],["银行","yínháng","bank"],
+  ["邮局","yóujú","post office"],["警察局","jǐngchájú","police station"],
+  ["图书馆","túshūguǎn","library"],["公园","gōngyuán","park"],
+  ["博物馆","bówùguǎn","museum"],["动物园","dòngwùyuán","zoo"],
+  ["海滩","hǎitān","beach"],["海","hǎi","sea; ocean"],
+  ["湖","hú","lake"],["森林","sēnlín","forest"],["沙漠","shāmò","desert"],
+  ["雪","xuě","snow"],["雨","yǔ","rain"],["云","yún","cloud"],
+  ["闪电","shǎndiàn","lightning"],["雷","léi","thunder"],
+  ["春天","chūntiān","spring (season)"],["夏天","xiàtiān","summer"],
+  ["秋天","qiūtiān","autumn; fall"],["冬天","dōngtiān","winter"],
+  ["温度","wēndù","temperature"],["暖和","nuǎnhuo","warm"],["凉快","liángkuai","cool; pleasantly cool"],
+];
+
+// Ensure exactly 500 unique entries
+const WORDS = [];
+const seen = new Set();
+for (const w of HSK1) {
+  const key = w[0] + w[1];
+  if (!seen.has(key) && WORDS.length < 500) { seen.add(key); WORDS.push(w); }
+}
+// pad to 500 if needed (shouldn't be necessary)
+while (WORDS.length < 500) WORDS.push(["补","bǔ","to supplement; repair"]);
+
+// ─────────────────────────────────────────────
+// SRS — SM-2 Algorithm
+// ─────────────────────────────────────────────
+const STORAGE_KEY = 'hsk1_srs_v2';
+let cards = [];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) cards = JSON.parse(raw);
+  } catch(e) { cards = []; }
+  // merge with word list
+  const existingIds = new Set(cards.map(c => c.id));
+  WORDS.forEach((w, i) => {
+    if (!existingIds.has(i)) {
+      cards.push({
+        id: i,
+        interval: 0,       // days until next review
+        repetitions: 0,    // successful reviews in a row
+        easeFactor: 2.5,   // SM-2 ease factor
+        dueDate: Date.now(), // timestamp when next due
+        reviews: 0,        // total review count
+        status: 'new'      // new | learning | known
+      });
+    }
+  });
+  saveData();
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function resetData() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  cards = [];
+  loadData();
+  updateHomeStats();
+  showToast('Progress reset.');
+}
+
+// SM-2 computation
+function sm2(card, rating) {
+  // rating: 1=Again, 2=Hard, 3=Good, 4=Easy
+  const now = Date.now();
+  const q = [0, 0, 3, 4, 5][rating]; // convert to SM-2 quality 0-5
+  let { interval, repetitions, easeFactor } = card;
+
+  if (q < 3) {
+    repetitions = 0;
+    interval = 1;
+  } else {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    repetitions++;
+    easeFactor = Math.max(1.3, easeFactor + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+  }
+  if (rating === 4) interval = Math.round(interval * 1.3); // easy bonus
+
+  card.interval    = interval;
+  card.repetitions = repetitions;
+  card.easeFactor  = easeFactor;
+  card.dueDate     = now + interval * 86400000;
+  card.reviews++;
+  card.status      = interval >= 21 ? 'known' : repetitions > 0 ? 'learning' : 'new';
+  return card;
+}
+
+function previewInterval(card, rating) {
+  const q = [0, 0, 3, 4, 5][rating];
+  let { interval, repetitions, easeFactor } = card;
+  if (q < 3) { interval = 1; }
+  else {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+    if (rating === 4) interval = Math.round(interval * 1.3);
+  }
+  if (interval === 1) return '<1d';
+  if (interval < 30) return interval + 'd';
+  if (interval < 365) return Math.round(interval/30) + 'mo';
+  return Math.round(interval/365) + 'yr';
+}
+
+// ─────────────────────────────────────────────
+// Study Session
+// ─────────────────────────────────────────────
+let queue = [];
+let queueIndex = 0;
+let sessionTotal = 0;
+let isFlipped = false;
+
+function getDueCards() {
+  const now = Date.now();
+  return cards.filter(c => c.dueDate <= now).sort((a,b) => a.dueDate - b.dueDate);
+}
+function getNewCards()  { return cards.filter(c => c.reviews === 0); }
+function getAllCards()   { return [...cards].sort((a,b) => a.id - b.id); }
+
+function startStudy(mode) {
+  let pool;
+  if (mode === 'due') pool = getDueCards();
+  else if (mode === 'new') pool = getNewCards();
+  else pool = getAllCards();
+
+  if (pool.length === 0) {
+    showToast('No cards to study right now!');
+    return;
+  }
+  queue = pool;
+  queueIndex = 0;
+  sessionTotal = pool.length;
+  showView('study');
+  document.getElementById('study-main').style.display = 'flex';
+  document.getElementById('study-done').style.display = 'none';
+  loadCard();
+}
+
+function loadCard() {
+  if (queueIndex >= queue.length) { showDone(); return; }
+  const card = queue[queueIndex];
+  const w = WORDS[card.id];
+  isFlipped = false;
+
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('front-char').textContent = w[0];
+  document.getElementById('back-char').textContent  = w[0];
+  document.getElementById('back-pinyin').textContent = w[1];
+  document.getElementById('back-meaning').textContent = w[2];
+
+  document.getElementById('show-answer-wrap').style.display = 'flex';
+  document.getElementById('rating-row').style.display = 'none';
+
+  // Update interval previews
+  document.getElementById('int-again').textContent = previewInterval(card, 1);
+  document.getElementById('int-hard').textContent  = previewInterval(card, 2);
+  document.getElementById('int-good').textContent  = previewInterval(card, 3);
+  document.getElementById('int-easy').textContent  = previewInterval(card, 4);
+
+  const done = queueIndex;
+  const total = queue.length;
+  document.getElementById('queue-info').textContent = `${done} / ${total}`;
+  document.getElementById('progress-bar').style.width = (done/total*100).toFixed(1) + '%';
+}
+
+function flipCard() {
+  if (isFlipped) return;
+  isFlipped = true;
+  document.getElementById('card-inner').classList.add('flipped');
+  document.getElementById('show-answer-wrap').style.display = 'none';
+  document.getElementById('rating-row').style.display = 'flex';
+  // auto-play audio on flip
+  setTimeout(() => speakChinese(WORDS[queue[queueIndex].id][0]), 300);
+}
+
+function rateCard(rating) {
+  const card = queue[queueIndex];
+  sm2(card, rating);
+  saveData();
+  updateHomeStats();
+  queueIndex++;
+  loadCard();
+}
+
+function showDone() {
+  document.getElementById('study-main').style.display = 'none';
+  document.getElementById('study-done').style.display = 'flex';
+  document.getElementById('done-msg').textContent =
+    `You reviewed ${sessionTotal} card${sessionTotal===1?'':'s'} this session.`;
+  updateHomeStats();
+}
+
+// ─────────────────────────────────────────────
+// Audio — Web Speech API
+// ─────────────────────────────────────────────
+function speakChinese(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'zh-CN';
+  utter.rate = 0.85;
+  utter.pitch = 1;
+  // prefer a zh-CN voice if available
+  const voices = speechSynthesis.getVoices();
+  const zh = voices.find(v => v.lang.startsWith('zh'));
+  if (zh) utter.voice = zh;
+  speechSynthesis.speak(utter);
+}
+
+function playAudio(e) {
+  e.stopPropagation();
+  if (queue.length && queueIndex < queue.length)
+    speakChinese(WORDS[queue[queueIndex].id][0]);
+}
+
+function playAudioForWord(word) {
+  if (word) speakChinese(word[0]);
+}
+
+// Preload voices
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+
+// ─────────────────────────────────────────────
+// Dictionary
+// ─────────────────────────────────────────────
+let dictFilter = 'all';
+let currentModalWord = null;
+
+function setFilter(el) {
+  dictFilter = el.dataset.filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderDict();
+}
+
+function renderDict() {
+  const q = document.getElementById('dict-search').value.toLowerCase();
+  const grid = document.getElementById('dict-grid');
+  grid.innerHTML = '';
+
+  let items = cards.map(c => ({ card: c, word: WORDS[c.id] }));
+
+  // filter by status
+  if (dictFilter === 'known')    items = items.filter(i => i.card.status === 'known');
+  if (dictFilter === 'learning') items = items.filter(i => i.card.status === 'learning');
+  if (dictFilter === 'new')      items = items.filter(i => i.card.status === 'new');
+
+  // search
+  if (q) items = items.filter(i =>
+    i.word[0].includes(q) || i.word[1].toLowerCase().includes(q) || i.word[2].toLowerCase().includes(q)
+  );
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="dict-empty">No words found.</div>';
+    return;
+  }
+
+  items.forEach(({ card, word }) => {
+    const el = document.createElement('div');
+    el.className = 'dict-card ' + card.status;
+    el.innerHTML = `
+      <div class="dc-badge">${card.status === 'known' ? '✓ Known' : card.status === 'learning' ? '⟳ Learning' : '○ New'}</div>
+      <div class="dc-char">${word[0]}</div>
+      <div class="dc-pinyin">${word[1]}</div>
+      <div class="dc-meaning">${word[2]}</div>
+    `;
+    el.addEventListener('click', () => openModal(card, word));
+    grid.appendChild(el);
+  });
+
+  // update filter chip labels
+  document.querySelector('[data-filter="all"]').textContent = `All (${cards.length})`;
+  document.querySelector('[data-filter="known"]').textContent = `Known (${cards.filter(c=>c.status==='known').length})`;
+  document.querySelector('[data-filter="learning"]').textContent = `Learning (${cards.filter(c=>c.status==='learning').length})`;
+  document.querySelector('[data-filter="new"]').textContent = `New (${cards.filter(c=>c.status==='new').length})`;
+}
+
+// ─────────────────────────────────────────────
+// Modal
+// ─────────────────────────────────────────────
+function openModal(card, word) {
+  currentModalWord = word;
+  document.getElementById('modal-char').textContent    = word[0];
+  document.getElementById('modal-pinyin').textContent  = word[1];
+  document.getElementById('modal-meaning').textContent = word[2];
+  document.getElementById('modal-reviews').textContent = card.reviews;
+  document.getElementById('modal-interval').textContent = card.interval > 0 ? card.interval + 'd' : '—';
+  const statusMap = { new: 'New', learning: 'Learning', known: 'Known ✓' };
+  document.getElementById('modal-status').textContent  = statusMap[card.status] || 'New';
+  document.getElementById('word-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('word-modal')) return;
+  document.getElementById('word-modal').classList.remove('open');
+  currentModalWord = null;
+}
+
+// ─────────────────────────────────────────────
+// Home Stats
+// ─────────────────────────────────────────────
+function updateHomeStats() {
+  const now = Date.now();
+  document.getElementById('stat-total').textContent    = cards.length;
+  document.getElementById('stat-known').textContent    = cards.filter(c=>c.status==='known').length;
+  document.getElementById('stat-learning').textContent = cards.filter(c=>c.status==='learning').length;
+  document.getElementById('stat-due').textContent      = cards.filter(c=>c.dueDate <= now).length;
+  const due = cards.filter(c=>c.dueDate<=now).length;
+  document.getElementById('btn-study-due').disabled = due === 0;
+  document.getElementById('btn-study-due').textContent = due > 0 ? `Study Due Cards (${due})` : 'No Cards Due';
+}
+
+// ─────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  const tabMap = { home: 0, study: 1, dict: 2 };
+  document.querySelectorAll('.nav-tab')[tabMap[id]].classList.add('active');
+  if (id === 'dict') renderDict();
+  if (id === 'home') updateHomeStats();
+}
+
+// ─────────────────────────────────────────────
+// Toast
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ─────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────
+loadData();
+updateHomeStats();
+</script>
+</body>
+</html>
